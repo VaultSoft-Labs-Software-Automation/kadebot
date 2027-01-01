@@ -1,19 +1,34 @@
 # KadeBot
 
-Automated WhatsApp ordering system built for Sri Lankan small businesses (demo for `vaultsoftlabs.tech`).
+Reusable WhatsApp ordering system template for Sri Lankan small businesses (`vaultsoftlabs.tech`).
 
 Includes:
-- Interactive WhatsApp web simulator (`/demo`) so prospective clients can test ordering without Meta API setup
-- Owner dashboard (`/admin`) for orders, bank transfer slip approval, stock levels, FAQs, and CSV export
-- Meta WhatsApp Cloud API webhook (`/api/webhook/whatsapp`)
-- Sri Lankan defaults: `LKR` / `Rs.`, COD + bank transfer slip upload, area-based delivery fees or store pickup, English / Sinhala / Tamil switcher
+- Single client template config: [`config/shop.config.ts`](config/shop.config.ts)
+- Meta WhatsApp Cloud API webhook (`/api/webhook/whatsapp`) with HMAC signature check, message deduplication, read receipts, and auto list-message upgrade when menus exceed 3 buttons
+- Live web simulator (`/demo`) so prospective clients can test ordering before buying
+- Owner dashboard (`/admin`) for orders, bank transfer slip approval, customer WhatsApp status updates, stock management, FAQs, and CSV export
+- Sri Lankan defaults: `LKR` / `Rs.`, COD + bank transfer slips, area-based delivery fees or store pickup, English / Sinhala / Tamil switcher
 - Optional Gemini Flash fallback for free-text FAQ / Singlish messages
-- Drizzle Postgres schema (`src/db/schema.ts`) ready for Supabase or Neon
+- Drizzle Postgres schema (`src/db/schema.ts`) and idempotent seed script (`src/db/seed.ts`)
 
-## Local setup
+## Launch for a new client
+
+1. Copy `.env.example` to `.env.local` and fill in the client's Meta WhatsApp values (plus optional `DATABASE_URL`, `TELEGRAM_*`, `GEMINI_API_KEY`).
+2. Edit [`config/shop.config.ts`](config/shop.config.ts): shop name, order prefix, bank details, delivery zones, FAQs, and starter catalog.
+3. Run `npm run setup:check` to confirm env vars.
+4. If using Postgres (Supabase/Neon):
+   ```bash
+   npm run db:push
+   npm run db:seed
+   ```
+5. In Meta Developer Console → WhatsApp → Configuration:
+   - Callback URL: `https://<your-domain>/api/webhook/whatsapp`
+   - Verify token: value of `WHATSAPP_VERIFY_TOKEN`
+   - Subscribe to `messages`
+
+## Local development
 
 ```bash
-cp .env.example .env.local
 npm install
 npm run dev
 ```
@@ -23,19 +38,11 @@ Open:
 - `http://localhost:3000/demo` — WhatsApp ordering simulator
 - `http://localhost:3000/admin` — owner dashboard
 
-Leave `DATABASE_URL` and WhatsApp tokens empty to run in demo mode with seeded in-memory data (*Ceylon Bake House*).
-
 ## Checks
 
 ```bash
 npm run typecheck
 npm run test:bot
+npm run setup:check
 npm run build
 ```
-
-## Production notes
-
-- Set `DATABASE_URL` (Supabase/Neon) and run `npm run db:push` to create tables from `src/db/schema.ts`.
-- Point your Meta WhatsApp Cloud API webhook to `https://demo.vaultsoftlabs.tech/api/webhook/whatsapp` using `WHATSAPP_VERIFY_TOKEN`.
-- Set `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` (or `WHATSAPP_OWNER_PHONE`) for instant new-order alerts.
-- Set `GEMINI_API_KEY` to enable LLM fallback when FAQ keywords do not match.

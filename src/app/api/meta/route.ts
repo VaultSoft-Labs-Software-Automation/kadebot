@@ -12,6 +12,7 @@ export async function GET() {
       whatsappCloud: Boolean(
         process.env.WHATSAPP_ACCESS_TOKEN && process.env.WHATSAPP_PHONE_NUMBER_ID,
       ),
+      webhookSignature: Boolean(process.env.WHATSAPP_APP_SECRET),
       telegramAlerts: Boolean(
         process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID,
       ),

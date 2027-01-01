@@ -1,4 +1,11 @@
-import { INITIAL_FAQS, INITIAL_ORDERS, INITIAL_PRODUCTS, INITIAL_ZONES } from "./seed";
+import {
+  INITIAL_FAQS,
+  INITIAL_ORDERS,
+  INITIAL_PRODUCTS,
+  INITIAL_ZONES,
+  ORDER_PREFIX,
+  PICKUP_ADDRESS,
+} from "./seed";
 import { slugId } from "./format";
 import type {
   BotSession,
@@ -190,7 +197,7 @@ export function placeOrder(input: PlaceOrderInput): PlaceOrderResult {
     };
   });
 
-  const code = `KB-${state.nextOrderNum++}`;
+  const code = `${ORDER_PREFIX}-${state.nextOrderNum++}`;
   const order: Order = {
     id: `ord-${code.toLowerCase()}`,
     code,
@@ -199,7 +206,7 @@ export function placeOrder(input: PlaceOrderInput): PlaceOrderResult {
     fulfillment: input.fulfillment,
     zoneId: zone?.id,
     zoneName: zone?.name,
-    address: input.fulfillment === "pickup" ? "Store pickup — Colombo 03" : input.address,
+    address: input.fulfillment === "pickup" ? `Store pickup — ${PICKUP_ADDRESS}` : input.address,
     paymentMethod: input.paymentMethod,
     slipUrl: input.slipUrl,
     slipApproved: input.paymentMethod === "bank_transfer" ? false : null,

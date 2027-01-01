@@ -8,7 +8,9 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test:bot": "node -e \"require('esbuild').buildSync({entryPoints:['scripts/smoke-bot.ts'],bundle:true,platform:'node',outfile:'/tmp/kadebot-smoke.cjs'})\" && node /tmp/kadebot-smoke.cjs && rm -f /tmp/kadebot-smoke.cjs",
-    "db:push": "drizzle-kit push"
+    "setup:check": "node -e \"require('esbuild').buildSync({entryPoints:['scripts/check-env.ts'],bundle:true,platform:'node',outfile:'/tmp/kadebot-env.cjs'})\" && node /tmp/kadebot-env.cjs && rm -f /tmp/kadebot-env.cjs",
+    "db:push": "drizzle-kit push",
+    "db:seed": "node -e \"require('esbuild').buildSync({entryPoints:['src/db/seed.ts'],bundle:true,platform:'node',outfile:'/tmp/kadebot-seed.cjs'})\" && node /tmp/kadebot-seed.cjs && rm -f /tmp/kadebot-seed.cjs"
   },
   "dependencies": {
     "drizzle-orm": "^0.38.4",

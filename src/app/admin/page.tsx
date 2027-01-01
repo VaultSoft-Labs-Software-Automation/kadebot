@@ -38,6 +38,7 @@ interface MetaInfo {
   integrations: {
     postgres: boolean;
     whatsappCloud: boolean;
+    webhookSignature: boolean;
     telegramAlerts: boolean;
     geminiFallback: boolean;
   };
@@ -643,6 +644,7 @@ export default function AdminPage() {
                   {[
                     ["Postgres (DATABASE_URL)", meta.integrations.postgres],
                     ["Meta WhatsApp Cloud API", meta.integrations.whatsappCloud],
+                    ["Webhook Signature (HMAC)", meta.integrations.webhookSignature],
                     ["Telegram Owner Alerts", meta.integrations.telegramAlerts],
                     ["Gemini Flash FAQ Fallback", meta.integrations.geminiFallback],
                   ].map(([label, enabled]) => (

@@ -66,3 +66,13 @@ export const orderItems = pgTable("order_items", {
   qty: integer("qty").notNull(),
   priceLkr: integer("price_lkr").notNull(),
 });
+
+export const botSessions = pgTable("bot_sessions", {
+  id: text("id").primaryKey(),
+  language: text("language").notNull().default("en"),
+  step: text("step").notNull().default("idle"),
+  cart: jsonb("cart").$type<{ productId: string; qty: number }[]>().notNull().default([]),
+  draft: jsonb("draft").$type<Record<string, unknown>>().notNull().default({}),
+  selectedCategory: text("selected_category"),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});

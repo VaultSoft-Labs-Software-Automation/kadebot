@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { updateOrder } from "@/lib/store";
+import { notifyCustomerOrderStatus } from "@/lib/whatsapp";
 
 const patchSchema = z.object({
   status: z
@@ -30,5 +31,12 @@ export async function PATCH(
   if (!order) {
     return NextResponse.json({ error: "Order not found" }, { status: 404 });
   }
+
+  const note =
+    parsed.data.slipApproved === true
+      ? "Bank transfer slip approved."
+      : undefined;
+  void notifyCustomerOrderStatus(order, note);
+
   return NextResponse.json({ order });
 }
