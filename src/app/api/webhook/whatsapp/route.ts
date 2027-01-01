@@ -49,6 +49,9 @@ interface WebhookPayload {
   entry?: {
     changes?: {
       value?: {
+        metadata?: {
+          phone_number_id?: string;
+        };
         messages?: WebhookMessage[];
       };
     }[];
@@ -69,25 +72,40 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
-  const messages = payload?.entry?.[0]?.changes?.[0]?.value?.messages ?? [];
+  const expectedPhoneId = process.env.WHATSAPP_PHONE_NUMBER_ID;
+  const changes = payload?.entry?.[0]?.changes ?? [];
 
-  for (const msg of messages) {
-    if (!trackMessageId(msg.id)) continue;
-    if (msg.id) void markWhatsAppRead(msg.id);
+  for (const change of changes) {
+    const value = change.value;
+    if (!value) continue;
+    // Ignore events for other numbers sharing the same WABA (e.g. Samanala eSchool).
+    if (
+      expectedPhoneId &&
+      value.metadata?.phone_number_id &&
+      value.metadata.phone_number_id !== expectedPhoneId
+    ) {
+      continue;
+    }
 
-    const actionId =
-      msg.interactive?.button_reply?.id ?? msg.interactive?.list_reply?.id;
-    const text = msg.text?.body;
-    const mediaUrl =
-      msg.type === "image" && msg.image?.id ? `wa-media:${msg.image.id}` : undefined;
+    const messages = value.messages ?? [];
+    for (const msg of messages) {
+      if (!trackMessageId(msg.id)) continue;
+      if (msg.id) void markWhatsAppRead(msg.id);
 
-    const reply = await handleIncomingMessage({
-      sessionId: `wa:${msg.from}`,
-      text,
-      actionId,
-      mediaUrl,
-    });
-    await sendWhatsAppReply(msg.from, reply);
+      const actionId =
+        msg.interactive?.button_reply?.id ?? msg.interactive?.list_reply?.id;
+      const text = msg.text?.body;
+      const mediaUrl =
+        msg.type === "image" && msg.image?.id ? `wa-media:${msg.image.id}` : undefined;
+
+      const reply = await handleIncomingMessage({
+        sessionId: `wa:${msg.from}`,
+        text,
+        actionId,
+        mediaUrl,
+      });
+      await sendWhatsAppReply(msg.from, reply);
+    }
   }
 
   return NextResponse.json({ status: "ok" });
